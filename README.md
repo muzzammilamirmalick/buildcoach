@@ -97,11 +97,23 @@ The tests use a fake plan generator, so they do not need an API key and do not c
 
 ```json
 {
-  "projectTitle": "...",
-  "overview": "...",
+  "project": "...",
+  "summary": "...",
+  "stack": ["..."],
+  "prerequisites": ["..."],
   "steps": [
-    { "title": "...", "concept": "...", "why": "...", "code": "...", "codeExplanation": "..." }
-  ]
+    {
+      "id": 1,
+      "title": "...",
+      "concept": "...",
+      "why": "...",
+      "code": "...",
+      "code_explained": "...",
+      "your_turn": "...",
+      "check": "..."
+    }
+  ],
+  "next_ideas": ["..."]
 }
 ```
 

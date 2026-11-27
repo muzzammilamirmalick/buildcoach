@@ -7,7 +7,7 @@ export default function StepCard({ step, stepNumber, isLastStep, codeShown, onSh
       <h3>The idea</h3>
       <p>{step.concept}</p>
 
-      <h3>Why it matters</h3>
+      <h3>Why now</h3>
       <p>{step.why}</p>
 
       {/* Hide the code at first, so the user thinks about the idea before copying anything. */}
@@ -21,7 +21,15 @@ export default function StepCard({ step, stepNumber, isLastStep, codeShown, onSh
           </pre>
 
           <h3>What the code does</h3>
-          <p>{step.codeExplanation}</p>
+          <p>{step.code_explained}</p>
+
+          <div className="your-turn">
+            <h3>Your turn</h3>
+            <p>{step.your_turn}</p>
+          </div>
+
+          <h3>How to check it worked</h3>
+          <p>{step.check}</p>
 
           <button onClick={onNextStep}>{isLastStep ? "I did this, finish" : "I did this, next step"}</button>
         </>

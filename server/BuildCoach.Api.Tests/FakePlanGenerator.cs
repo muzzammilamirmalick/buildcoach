@@ -6,7 +6,7 @@ namespace BuildCoach.Api.Tests;
 // Stands in for the real model so tests are fast, free, and do not need a key.
 public class FakePlanGenerator : IPlanGenerator
 {
-    public const string FakePlanJson = """{"projectTitle":"Test","overview":"A test plan","steps":[]}""";
+    public const string FakePlanJson = """{"project":"Test","summary":"A test plan","steps":[]}""";
 
     public string? LastApiKeyUsed { get; private set; }
 
