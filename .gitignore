@@ -1,0 +1,26 @@
+# Secrets and keys. Never commit these.
+.env
+.env.*
+*.env
+secrets.json
+appsettings.*.local.json
+appsettings.Local.json
+*.pem
+*.key
+*.pfx
+
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+
+# Node
+node_modules/
+client/dist/
+
+# Editors and OS files
+.vs/
+.vscode/
+.idea/
+.DS_Store

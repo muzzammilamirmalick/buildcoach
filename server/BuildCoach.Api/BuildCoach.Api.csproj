@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Lets "dotnet user-secrets" store the API key outside the project folder. -->
+    <UserSecretsId>buildcoach-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The coach prompt is read from disk at startup, so it has to sit next to the built app. -->
+    <None Update="CoachPrompt.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.14.0" />
+  </ItemGroup>
+
+</Project>
