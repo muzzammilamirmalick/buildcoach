@@ -1,3 +1,4 @@
+// Sticks to the top of the screen while you scroll, so you always see how far along you are.
 export default function ProgressBar({ completedSteps, totalSteps }) {
   const percent = Math.round((completedSteps / totalSteps) * 100);
 

@@ -39,9 +39,9 @@ body {
 }
 
 .page {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: 24px 16px 64px;
 }
 
 h1 {
@@ -58,9 +58,99 @@ h3 {
   color: var(--muted);
 }
 
-/* Form */
+.hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
 
-.idea-form {
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* Top nav. It wraps onto more lines on small screens instead of scrolling sideways. */
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-home {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--accent);
+}
+
+.nav-link.active {
+  font-weight: 600;
+}
+
+/* Tool intro and the "why not just ask an AI chat" line */
+
+.why-line {
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* Home page tool list */
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tool-card:hover {
+  border-color: var(--accent);
+}
+
+.tool-card span {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+/* Forms */
+
+.tool-form {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -71,7 +161,7 @@ h3 {
   border-radius: 8px;
 }
 
-.idea-form label {
+.tool-form label {
   margin-top: 10px;
   font-weight: 600;
 }
@@ -88,15 +178,9 @@ input {
   border-radius: 6px;
 }
 
-.hint {
-  margin: 0;
+.code-input {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.error {
-  color: var(--error);
-  font-weight: 600;
 }
 
 /* Buttons */
@@ -120,31 +204,76 @@ button:disabled {
 }
 
 button.secondary {
-  margin-top: 32px;
   color: var(--text);
   background: transparent;
   border: 1px solid var(--border);
 }
 
-/* Steps */
+button.spaced {
+  margin-top: 32px;
+}
 
-.step-card {
+/* Loading spinner */
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-top: 24px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.loading p {
+  margin: 0;
+}
+
+.loading-text {
+  font-weight: 600;
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Results and cards */
+
+.result {
+  margin-top: 32px;
+}
+
+.card {
+  margin-top: 16px;
   padding: 20px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.step-number {
+.card h2 {
+  margin-top: 4px;
+}
+
+.step-number,
+.label {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--accent);
-}
-
-.step-card h2 {
-  margin-top: 4px;
 }
 
 /* The task box stands out a little, since it is the part they have to do themselves. */
@@ -164,20 +293,61 @@ button.secondary {
   border-radius: 6px;
 }
 
-/* Progress bar, stuck to the top of the page while scrolling. */
+.copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.copy-row button {
+  margin-top: 0;
+}
+
+/* Improve code */
+
+.score-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.score-card p {
+  margin: 0;
+}
+
+.score {
+  font-size: 2.8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.score-out-of {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+/* Side by side on wide screens, stacked on phones. */
+.before-after {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+/* Progress bar, stuck to the top of the screen while scrolling. */
 
 .progress {
   position: sticky;
   top: 0;
-  padding: 10px 16px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
+  z-index: 1;
+  margin-top: 16px;
+  padding: 10px 0;
+  background: var(--background);
 }
 
 .progress-track {
-  max-width: 720px;
   height: 10px;
-  margin: 0 auto;
   background: var(--border);
   border-radius: 5px;
   overflow: hidden;
@@ -190,8 +360,7 @@ button.secondary {
 }
 
 .progress-label {
-  max-width: 720px;
-  margin: 4px auto 0;
+  margin: 4px 0 0;
   font-size: 0.85rem;
   color: var(--muted);
 }

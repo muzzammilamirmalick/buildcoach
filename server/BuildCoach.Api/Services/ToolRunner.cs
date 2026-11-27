@@ -1,20 +1,21 @@
 using BuildCoach.Api.Models;
-using BuildCoach.Api.Services;
 
-namespace BuildCoach.Api.Endpoints;
+namespace BuildCoach.Api.Services;
 
-public static class PlanEndpoint
+// The steps every tool endpoint follows: check the input, pick the key, check the free limit,
+// ask the model, and send back its JSON. Keeping it here means all six tools behave the same.
+public class ToolRunner
 {
-    public static void MapPlanEndpoint(this WebApplication app)
+    private readonly IModelClient modelClient;
+    private readonly IConfiguration configuration;
+
+    public ToolRunner(IModelClient modelClient, IConfiguration configuration)
     {
-        app.MapPost("/api/plan", HandlePlanRequest);
+        this.modelClient = modelClient;
+        this.configuration = configuration;
     }
 
-    private static async Task<IResult> HandlePlanRequest(
-        PlanRequest request,
-        HttpContext context,
-        IPlanGenerator planGenerator,
-        IConfiguration configuration)
+    public async Task<IResult> RunAsync(HttpContext context, ToolRequest request, string promptFileName)
     {
         string? problem = request.FindProblem();
         if (problem != null)
@@ -38,18 +39,18 @@ public static class PlanEndpoint
                 return ErrorResult(503, "This server has no API key set up. Add your own key in the form to continue.");
             }
 
-            if (!FreePlanLimit.HasPlansLeft(context.Session))
+            if (!FreeUseLimit.HasUsesLeft(context.Session))
             {
                 return ErrorResult(429,
-                    $"You have used all {FreePlanLimit.FreePlansPerSession} free plans. Add your own API key to keep going.");
+                    $"You have used all {FreeUseLimit.FreeUsesPerSession} free tries. Add your own API key to keep going.");
             }
 
-            // Count the plan before calling the model, since a failed call can still cost money.
-            FreePlanLimit.UseOnePlan(context.Session);
+            // Count the use before calling the model, since a failed call can still cost money.
+            FreeUseLimit.SpendOneUse(context.Session);
             apiKey = serverKey;
         }
 
-        PlanResult result = await planGenerator.GeneratePlanAsync(request, apiKey);
+        ModelResult result = await modelClient.AskAsync(promptFileName, request.BuildUserMessage(), apiKey);
 
         if (!result.Succeeded)
         {
@@ -57,7 +58,7 @@ public static class PlanEndpoint
         }
 
         // Send the model's JSON straight through without changing it.
-        return Results.Content(result.PlanJson, "application/json");
+        return Results.Content(result.Json, "application/json");
     }
 
     private static IResult ErrorResult(int statusCode, string message)

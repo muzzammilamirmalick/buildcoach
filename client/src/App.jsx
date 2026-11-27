@@ -1,63 +1,36 @@
-import { useEffect, useState } from "react";
-import LandingPage from "./components/LandingPage.jsx";
-import PlanView from "./components/PlanView.jsx";
-import { requestPlan } from "./api/planApi.js";
-import { loadProgress, saveProgress, clearProgress } from "./storage/savedProgress.js";
+import { useState } from "react";
+import NavBar from "./components/NavBar.jsx";
+import useCurrentPage from "./hooks/useCurrentPage.js";
+import HomePage from "./pages/HomePage.jsx";
+import BuildPage from "./pages/BuildPage.jsx";
+import ExplainPage from "./pages/ExplainPage.jsx";
+import TranslatePage from "./pages/TranslatePage.jsx";
+import ImprovePage from "./pages/ImprovePage.jsx";
+import DebugPage from "./pages/DebugPage.jsx";
+import CommentPage from "./pages/CommentPage.jsx";
 
-const emptyProgress = { plan: null, stepIndex: 0, codeShown: false };
+const pagesByName = {
+  build: BuildPage,
+  explain: ExplainPage,
+  translate: TranslatePage,
+  improve: ImprovePage,
+  debug: DebugPage,
+  comment: CommentPage,
+};
 
 export default function App() {
-  // Start from whatever was saved last time, if anything.
-  const [progress, setProgress] = useState(() => loadProgress() ?? emptyProgress);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const currentPage = useCurrentPage();
 
-  // Save every time progress changes.
-  useEffect(() => {
-    if (progress.plan) {
-      saveProgress(progress);
-    }
-  }, [progress]);
+  // Kept here so the user types their key once and every tool can use it.
+  // It lives in memory only and is gone when the tab closes.
+  const [userApiKey, setUserApiKey] = useState("");
 
-  async function handleFormSubmit(formValues) {
-    setIsLoading(true);
-    setErrorMessage("");
+  const Page = pagesByName[currentPage] ?? HomePage;
 
-    try {
-      const plan = await requestPlan(formValues);
-      setProgress({ plan, stepIndex: 0, codeShown: false });
-    } catch (error) {
-      setErrorMessage(error.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  function handleShowCode() {
-    setProgress({ ...progress, codeShown: true });
-  }
-
-  function handleNextStep() {
-    setProgress({ ...progress, stepIndex: progress.stepIndex + 1, codeShown: false });
-  }
-
-  function handleStartOver() {
-    clearProgress();
-    setProgress(emptyProgress);
-  }
-
-  if (progress.plan) {
-    return (
-      <PlanView
-        plan={progress.plan}
-        stepIndex={progress.stepIndex}
-        codeShown={progress.codeShown}
-        onShowCode={handleShowCode}
-        onNextStep={handleNextStep}
-        onStartOver={handleStartOver}
-      />
-    );
-  }
-
-  return <LandingPage onSubmit={handleFormSubmit} isLoading={isLoading} errorMessage={errorMessage} />;
+  return (
+    <>
+      <NavBar currentPage={currentPage} />
+      <Page userApiKey={userApiKey} onApiKeyChange={setUserApiKey} />
+    </>
+  );
 }

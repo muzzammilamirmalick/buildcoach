@@ -1,40 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using BuildCoach.Api.Services;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace BuildCoach.Api.Tests;
 
+// Tests for /api/plan, plus the key and free limit rules that every tool shares.
 public class PlanEndpointTests
 {
-    private const string ServerKey = "test-server-key";
-
-    private readonly FakePlanGenerator fakeGenerator = new();
-
-    // Starts the API in memory with the fake generator and a pretend server key.
-    private HttpClient CreateClient()
-    {
-        WebApplicationFactory<Program> factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-        {
-            builder.ConfigureAppConfiguration((_, config) =>
-            {
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ANTHROPIC_API_KEY"] = ServerKey,
-                });
-            });
-
-            builder.ConfigureTestServices(services =>
-            {
-                services.AddSingleton<IPlanGenerator>(fakeGenerator);
-            });
-        });
-
-        return factory.CreateClient();
-    }
+    private readonly TestApp app = new();
 
     private static object ValidRequest(string? userApiKey = null)
     {
@@ -50,7 +23,7 @@ public class PlanEndpointTests
     [Fact]
     public async Task Missing_idea_returns_bad_request()
     {
-        HttpClient client = CreateClient();
+        HttpClient client = app.CreateClient();
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/plan",
             new { idea = "", stack = "Python", level = "beginner" });
@@ -61,22 +34,22 @@ public class PlanEndpointTests
     [Fact]
     public async Task Valid_request_returns_the_model_json_unchanged()
     {
-        HttpClient client = CreateClient();
+        HttpClient client = app.CreateClient();
 
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/plan", ValidRequest());
         string body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(FakePlanGenerator.FakePlanJson, body);
-        Assert.Equal(ServerKey, fakeGenerator.LastApiKeyUsed);
+        Assert.Equal(FakeReplies.Plan, body);
+        Assert.Equal(TestApp.ServerKey, app.FakeModel.LastApiKeyUsed);
     }
 
     [Fact]
-    public async Task Free_plans_stop_after_the_limit()
+    public async Task Free_uses_stop_after_the_limit()
     {
-        HttpClient client = CreateClient();
+        HttpClient client = app.CreateClient();
 
-        for (int i = 0; i < FreePlanLimit.FreePlansPerSession; i++)
+        for (int i = 0; i < FreeUseLimit.FreeUsesPerSession; i++)
         {
             HttpResponseMessage allowed = await client.PostAsJsonAsync("/api/plan", ValidRequest());
             Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
@@ -88,16 +61,38 @@ public class PlanEndpointTests
     }
 
     [Fact]
+    public async Task Free_limit_is_shared_across_tools()
+    {
+        HttpClient client = app.CreateClient();
+
+        // Use up the free tries on two different tools.
+        for (int i = 0; i < FreeUseLimit.FreeUsesPerSession; i++)
+        {
+            string path = i % 2 == 0 ? "/api/plan" : "/api/comment";
+            object body = i % 2 == 0 ? ValidRequest() : new { code = "print('hi')", language = "Python" };
+
+            HttpResponseMessage allowed = await client.PostAsJsonAsync(path, body);
+            Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
+        }
+
+        // A third tool should now be blocked too.
+        HttpResponseMessage blocked = await client.PostAsJsonAsync("/api/improve",
+            new { code = "print('hi')", language = "Python" });
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+    }
+
+    [Fact]
     public async Task Own_key_is_used_and_skips_the_free_limit()
     {
-        HttpClient client = CreateClient();
+        HttpClient client = app.CreateClient();
 
-        for (int i = 0; i < FreePlanLimit.FreePlansPerSession + 2; i++)
+        for (int i = 0; i < FreeUseLimit.FreeUsesPerSession + 2; i++)
         {
             HttpResponseMessage response = await client.PostAsJsonAsync("/api/plan", ValidRequest("my-own-key"));
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
-        Assert.Equal("my-own-key", fakeGenerator.LastApiKeyUsed);
+        Assert.Equal("my-own-key", app.FakeModel.LastApiKeyUsed);
     }
 }

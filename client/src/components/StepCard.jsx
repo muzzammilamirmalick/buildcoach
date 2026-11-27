@@ -1,6 +1,9 @@
+import CodeBlock from "./CodeBlock.jsx";
+
+// One step of a walkthrough. Used by "Build a project" and "Turn an idea into code".
 export default function StepCard({ step, stepNumber, isLastStep, codeShown, onShowCode, onNextStep }) {
   return (
-    <section className="step-card">
+    <section className="card">
       <p className="step-number">Step {stepNumber}</p>
       <h2>{step.title}</h2>
 
@@ -16,9 +19,7 @@ export default function StepCard({ step, stepNumber, isLastStep, codeShown, onSh
       {codeShown && (
         <>
           <h3>Code</h3>
-          <pre className="code">
-            <code>{step.code}</code>
-          </pre>
+          <CodeBlock code={step.code} />
 
           <h3>What the code does</h3>
           <p>{step.code_explained}</p>

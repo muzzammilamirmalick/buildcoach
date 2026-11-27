@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace BuildCoach.Api.Services;
 
 // Helpers for turning the model's reply into clean JSON for the frontend.
-public static class PlanJson
+public static class ModelJson
 {
     // Models sometimes wrap JSON in ```json fences even when asked not to, so we strip them.
     public static string RemoveCodeFences(string text)

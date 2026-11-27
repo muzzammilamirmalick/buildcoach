@@ -5,6 +5,6 @@ namespace BuildCoach.Api.Settings;
 public class LlmSettings
 {
     public string BaseUrl { get; set; } = "https://api.anthropic.com";
-    public string Model { get; set; } = "claude-opus-5-5";
+    public string Model { get; set; } = "claude-sonnet-5-5";
     public int MaxTokens { get; set; } = 16000;
 }

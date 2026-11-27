@@ -6,9 +6,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Model name, base URL and token limit live in appsettings.json under "Llm".
 builder.Services.Configure<LlmSettings>(builder.Configuration.GetSection("Llm"));
-builder.Services.AddSingleton<IPlanGenerator, ClaudePlanGenerator>();
+builder.Services.AddSingleton<PromptLibrary>();
+builder.Services.AddSingleton<IModelClient, ClaudeModelClient>();
+builder.Services.AddSingleton<ToolRunner>();
 
-// A session cookie lets us count free plans per visitor without needing a database.
+// A session cookie lets us count free uses per visitor without needing a database.
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -19,8 +21,11 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
+// Load the prompts now, so a missing prompt file stops the app at startup with a clear error.
+app.Services.GetRequiredService<PromptLibrary>();
+
 app.UseSession();
-app.MapPlanEndpoint();
+app.MapToolEndpoints();
 
 app.Run();
 

@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The coach prompt is read from disk at startup, so it has to sit next to the built app. -->
-    <None Update="CoachPrompt.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The prompt files are read from disk at startup, so they have to sit next to the built app. -->
+    <None Update="*Prompt.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
