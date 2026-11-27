@@ -1,13 +1,15 @@
 import { useState } from "react";
 import NavBar from "./components/NavBar.jsx";
+import Toaster from "./components/Toaster.jsx";
 import useCurrentPage from "./hooks/useCurrentPage.js";
-import HomePage from "./pages/HomePage.jsx";
+import AchievementsPage from "./pages/AchievementsPage.jsx";
 import BuildPage from "./pages/BuildPage.jsx";
-import ExplainPage from "./pages/ExplainPage.jsx";
-import TranslatePage from "./pages/TranslatePage.jsx";
-import ImprovePage from "./pages/ImprovePage.jsx";
-import DebugPage from "./pages/DebugPage.jsx";
 import CommentPage from "./pages/CommentPage.jsx";
+import DebugPage from "./pages/DebugPage.jsx";
+import ExplainPage from "./pages/ExplainPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import ImprovePage from "./pages/ImprovePage.jsx";
+import TranslatePage from "./pages/TranslatePage.jsx";
 
 const pagesByName = {
   build: BuildPage,
@@ -16,6 +18,7 @@ const pagesByName = {
   improve: ImprovePage,
   debug: DebugPage,
   comment: CommentPage,
+  achievements: AchievementsPage,
 };
 
 export default function App() {
@@ -30,7 +33,13 @@ export default function App() {
   return (
     <>
       <NavBar currentPage={currentPage} />
-      <Page userApiKey={userApiKey} onApiKeyChange={setUserApiKey} />
+
+      {/* The key makes the page fade in fresh every time you switch tools. */}
+      <div key={currentPage} className="page-enter">
+        <Page userApiKey={userApiKey} onApiKeyChange={setUserApiKey} />
+      </div>
+
+      <Toaster />
     </>
   );
 }

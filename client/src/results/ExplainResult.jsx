@@ -9,8 +9,7 @@ export default function ExplainResult({ explanation }) {
 
       {explanation.blocks.map((block, index) => (
         <div key={index} className="card">
-          <p className="step-number">Part {index + 1}</p>
-          <CodeBlock code={block.code} />
+          <CodeBlock code={block.code} label={`Part ${index + 1}`} />
           <p>{block.plain}</p>
           <TermList terms={block.terms} />
         </div>

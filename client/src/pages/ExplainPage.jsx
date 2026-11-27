@@ -1,13 +1,15 @@
 import { useState } from "react";
 import ApiKeyField from "../components/ApiKeyField.jsx";
 import CodeInput from "../components/CodeInput.jsx";
-import RequestStatus from "../components/RequestStatus.jsx";
+import ResultArea from "../components/ResultArea.jsx";
 import SelectField from "../components/SelectField.jsx";
 import SubmitButton from "../components/SubmitButton.jsx";
 import ToolIntro from "../components/ToolIntro.jsx";
 import useToolRequest from "../hooks/useToolRequest.js";
 import { languageOptions } from "../options.js";
 import ExplainResult from "../results/ExplainResult.jsx";
+import { findTool } from "../tools.js";
+import { submitOnCtrlEnter } from "../utils/keyboard.js";
 
 function isUsableExplanation(data) {
   return data !== null && Array.isArray(data.blocks);
@@ -17,7 +19,7 @@ export default function ExplainPage({ userApiKey, onApiKeyChange }) {
   const [code, setCode] = useState("");
   const [selection, setSelection] = useState("");
   const [language, setLanguage] = useState("");
-  const { result, isLoading, errorMessage, run } = useToolRequest("/api/explain", isUsableExplanation);
+  const { result, isLoading, errorMessage, run } = useToolRequest("/api/explain", isUsableExplanation, "explain");
 
   // Keep track of whatever part of the code is highlighted right now.
   function handleSelect(event) {
@@ -36,7 +38,7 @@ export default function ExplainPage({ userApiKey, onApiKeyChange }) {
     <main className="page">
       <ToolIntro page="explain" />
 
-      <form className="tool-form" onSubmit={handleSubmit}>
+      <form className="tool-form" onSubmit={handleSubmit} onKeyDown={submitOnCtrlEnter}>
         <CodeInput id="code" label="Your code" value={code} onChange={setCode} onSelect={handleSelect} />
         <p className="hint">
           {hasSelection
@@ -50,8 +52,15 @@ export default function ExplainPage({ userApiKey, onApiKeyChange }) {
         <SubmitButton isLoading={isLoading} label={hasSelection ? "Explain the highlighted part" : "Explain my code"} />
       </form>
 
-      <RequestStatus isLoading={isLoading} errorMessage={errorMessage} loadingText="Reading through your code..." />
-      {result && <ExplainResult explanation={result} />}
+      <ResultArea
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        hasResult={result !== null}
+        loadingText="Reading through your code..."
+        emptyHint={findTool("explain").emptyHint}
+      >
+        {result && <ExplainResult explanation={result} />}
+      </ResultArea>
     </main>
   );
 }

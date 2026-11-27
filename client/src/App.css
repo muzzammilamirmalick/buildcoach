@@ -1,29 +1,71 @@
-/* Colors in one place so they are easy to change. */
+/* ==========================================================
+   Colors and sizes, all in one place so they are easy to change.
+   Light mode is the default. Dark mode swaps the colors below.
+   ========================================================== */
+
 :root {
-  --text: #1f2328;
-  --muted: #59636e;
-  --background: #f6f7f9;
+  --background: #fff8f0;
+  --background-soft: #fff1e2;
   --card: #ffffff;
-  --border: #d8dde3;
-  --accent: #2563eb;
+  --text: #2d2340;
+  --muted: #6b6280;
+  --border: #f1e2cf;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
   --accent-text: #ffffff;
-  --error: #b42318;
-  --code-background: #f0f2f5;
+  --accent-soft: #ffe8d6;
+  --sun: #ffd43b;
+  --mint: #0ca678;
+  --mint-soft: #e6fcf5;
+  --sky: #1c7ed6;
+  --error: #c92a2a;
+  --error-soft: #fff0f0;
+  --shadow: 0 1px 2px rgba(90, 55, 20, 0.06), 0 6px 20px rgba(90, 55, 20, 0.08);
+  --shadow-lift: 0 2px 4px rgba(90, 55, 20, 0.08), 0 12px 28px rgba(90, 55, 20, 0.12);
+
+  /* Code blocks are dark in both modes, so the syntax colors only need one set. */
+  --code-background: #2a2438;
+  --code-text: #f8f4ff;
+  --syntax-keyword: #ff9e7a;
+  --syntax-string: #b5e8a0;
+  --syntax-number: #ffd479;
+  --syntax-comment: #a59cbf;
+
+  --radius: 16px;
+  --radius-small: 10px;
+  --heading-font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --code-font: ui-monospace, Menlo, Consolas, monospace;
+
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #e6e8eb;
-    --muted: #a0a8b3;
-    --background: #15181c;
-    --card: #1e2227;
-    --border: #353b43;
-    --accent: #5b8def;
-    --accent-text: #0b0d10;
-    --error: #f97066;
-    --code-background: #262b31;
-  }
+:root[data-theme="dark"] {
+  --background: #1c1828;
+  --background-soft: #241f33;
+  --card: #2a2440;
+  --text: #f5f0ff;
+  --muted: #b9b1cf;
+  --border: #3d3556;
+  --accent: #ff8f5e;
+  --accent-hover: #ffa984;
+  --accent-text: #1c1828;
+  --accent-soft: #3e2c2e;
+  --mint: #63e6be;
+  --mint-soft: #173a33;
+  --sky: #74c0fc;
+  --error: #ff8787;
+  --error-soft: #3a2228;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.4);
+  --code-background: #15121f;
+
+  color-scheme: dark;
 }
+
+/* ==========================================================
+   Base
+   ========================================================== */
 
 * {
   box-sizing: border-box;
@@ -31,26 +73,61 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--body-font);
   font-size: 17px;
   line-height: 1.6;
   color: var(--text);
   background: var(--background);
+  transition: background 0.3s, color 0.3s;
 }
 
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 24px 16px 64px;
+h1,
+h2,
+h3 {
+  font-family: var(--heading-font);
+  line-height: 1.25;
 }
 
 h1 {
-  margin-bottom: 4px;
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+h2 {
+  margin: 32px 0 8px;
+  font-size: 1.4rem;
+  font-weight: 800;
 }
 
 h3 {
   margin: 20px 0 4px;
-  font-size: 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--accent);
+}
+
+ul,
+ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+li {
+  margin-bottom: 4px;
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 16px 96px;
 }
 
 .lead {
@@ -64,138 +141,155 @@ h3 {
   color: var(--muted);
 }
 
-.error {
-  color: var(--error);
-  font-weight: 600;
+.label {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-/* Top nav. It wraps onto more lines on small screens instead of scrolling sideways. */
+.error {
+  margin: 0;
+  font-weight: 600;
+  color: var(--error);
+}
+
+/* Hidden on screen, still read out by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A clear ring for anyone moving around with the keyboard. */
+:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ==========================================================
+   Nav
+   ========================================================== */
 
 .nav {
+  padding: 12px 16px 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.nav-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  padding: 12px 16px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 1100px;
+  margin: 0 auto;
 }
 
 .nav-home {
-  font-weight: 700;
-  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--heading-font);
+  font-size: 1.3rem;
+  font-weight: 900;
   color: var(--text);
   text-decoration: none;
+}
+
+.nav-home .pip-face {
+  width: 34px;
+  height: 34px;
+}
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-status {
+  display: flex;
+  gap: 10px;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  transition: transform 0.15s;
+}
+
+.game-status:hover {
+  transform: translateY(-1px);
 }
 
 .nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 6px;
+  max-width: 1100px;
+  margin: 10px auto 0;
 }
 
 .nav-link {
+  padding: 4px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.95rem;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
 }
 
-.nav-link:hover,
-.nav-link.active {
-  color: var(--accent);
-}
-
-.nav-link.active {
-  font-weight: 600;
-}
-
-/* Tool intro and the "why not just ask an AI chat" line */
-
-.why-line {
-  padding: 10px 14px;
-  font-size: 0.95rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-/* Home page tool list */
-
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.tool-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
+.nav-link:hover {
   color: var(--text);
-  text-decoration: none;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--background-soft);
 }
 
-.tool-card:hover {
-  border-color: var(--accent);
+.nav-link.active {
+  color: var(--accent-text);
+  background: var(--accent);
 }
 
-.tool-card span {
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-/* Forms */
-
-.tool-form {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 24px;
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.tool-form label {
-  margin-top: 10px;
-  font-weight: 600;
-}
-
-textarea,
-select,
-input {
-  width: 100%;
-  padding: 10px;
-  font: inherit;
-  color: var(--text);
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-.code-input {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 0.9rem;
-}
-
-/* Buttons */
+/* ==========================================================
+   Buttons
+   ========================================================== */
 
 button {
   margin-top: 16px;
-  padding: 10px 18px;
+  padding: 11px 20px;
   font: inherit;
-  font-weight: 600;
+  font-family: var(--heading-font);
+  font-weight: 800;
   color: var(--accent-text);
   background: var(--accent);
   border: none;
-  border-radius: 6px;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
   cursor: pointer;
   align-self: flex-start;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* A little squash when pressed, like a real button. */
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
 }
 
 button:disabled {
@@ -205,103 +299,443 @@ button:disabled {
 
 button.secondary {
   color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: none;
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--background-soft);
+  box-shadow: none;
 }
 
 button.spaced {
   margin-top: 32px;
 }
 
-/* Loading spinner */
-
-.loading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 24px;
-  padding: 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+.big-button {
+  margin-top: 0;
+  padding: 14px 26px;
+  font-size: 1.1rem;
 }
 
-.loading p {
+.icon-button {
   margin: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 1.1rem;
+  background: var(--background-soft);
+  box-shadow: none;
 }
 
-.loading-text {
-  font-weight: 600;
+.icon-button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  box-shadow: none;
 }
 
-.spinner {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
+.submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Results and cards */
-
-.result {
-  margin-top: 32px;
-}
+/* ==========================================================
+   Cards, forms and page sections
+   ========================================================== */
 
 .card {
   margin-top: 16px;
   padding: 20px;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .card h2 {
   margin-top: 4px;
 }
 
-.step-number,
-.label {
+.soft-card {
+  background: var(--background-soft);
+  box-shadow: none;
+}
+
+.tool-intro .tool-emoji {
+  display: inline-block;
+}
+
+.why-line {
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  background: var(--mint-soft);
+  border-radius: var(--radius-small);
+}
+
+.tool-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 22px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tool-form label {
+  margin-top: 12px;
+  font-family: var(--heading-font);
+  font-weight: 800;
+}
+
+.tool-form label:first-child {
+  margin-top: 0;
+}
+
+textarea,
+select,
+input {
+  width: 100%;
+  padding: 11px 13px;
+  font: inherit;
+  color: var(--text);
+  background: var(--background);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-small);
+  transition: border-color 0.15s;
+}
+
+textarea:focus,
+select:focus,
+input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.code-input {
+  font-family: var(--code-font);
+  font-size: 0.9rem;
+}
+
+.result {
+  margin-top: 32px;
+}
+
+.your-turn {
+  margin-top: 20px;
+  padding: 6px 18px 10px;
+  background: var(--accent-soft);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius-small);
+}
+
+.step-number {
   margin: 0;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: 800;
   color: var(--accent);
 }
 
-/* The task box stands out a little, since it is the part they have to do themselves. */
-.your-turn {
-  margin-top: 20px;
-  padding: 4px 16px 8px;
-  background: var(--code-background);
-  border-left: 4px solid var(--accent);
-  border-radius: 6px;
+.celebrate-card {
+  text-align: center;
 }
 
-.code {
-  padding: 14px;
-  overflow-x: auto;
-  font-size: 0.9rem;
-  background: var(--code-background);
-  border-radius: 6px;
+.celebrate-card .guide {
+  justify-content: center;
 }
 
-.copy-row {
+.celebrate-card ul {
+  display: inline-block;
+  text-align: left;
+}
+
+/* ==========================================================
+   Pip, the guide
+   ========================================================== */
+
+.guide {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.pip-face {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  animation: bob 3s ease-in-out infinite;
+}
+
+.guide-small .pip-face {
+  width: 44px;
+  height: 44px;
+}
+
+.speech {
+  position: relative;
+  margin: 0;
+  padding: 10px 16px;
+  font-weight: 600;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* The little point on the speech bubble, pointing at Pip. */
+.speech::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--card);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.empty-state {
+  margin-top: 24px;
+}
+
+.step-cheer {
+  margin-top: 16px;
+}
+
+.friendly-error {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--error-soft);
+  border-radius: var(--radius);
+}
+
+.friendly-error .guide {
+  margin-top: 0;
+}
+
+/* ==========================================================
+   Home and achievements
+   ========================================================== */
+
+.hero h1 {
+  font-size: 2.2rem;
+}
+
+.tip-of-the-day {
+  margin: 24px 0;
+  padding: 14px 18px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tool-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+.tool-card strong {
+  font-family: var(--heading-font);
+  font-size: 1.1rem;
+}
+
+.tool-card-emoji {
+  font-size: 1.8rem;
+}
+
+.tool-card-blurb {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.home-footer {
+  margin-top: 28px;
+  color: var(--muted);
+}
+
+.level-title {
+  margin-bottom: 8px;
+  font-family: var(--heading-font);
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.level-progress .hint {
+  margin-top: 6px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--heading-font);
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
 }
 
-.copy-row button {
-  margin-top: 0;
+.badge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 12px;
+  text-align: center;
+  background: var(--background-soft);
+  border-radius: var(--radius);
+  opacity: 0.75;
+}
+
+.badge-card.earned {
+  background: var(--card);
+  box-shadow: var(--shadow);
+  opacity: 1;
+}
+
+.badge-emoji {
+  font-size: 2rem;
+}
+
+/* ==========================================================
+   Progress bar
+   ========================================================== */
+
+.progress {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-top: 16px;
+  padding: 10px 0;
+  background: var(--background);
+}
+
+.progress-track {
+  height: 12px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--sun));
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-label {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ==========================================================
+   Code blocks and syntax colors
+   ========================================================== */
+
+.code-block {
+  margin: 12px 0;
+  overflow: hidden;
+  background: var(--code-background);
+  border-radius: var(--radius-small);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 6px 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.code-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--syntax-comment);
+}
+
+.copy-button {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--code-text);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.copy-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+}
+
+.code {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font-family: var(--code-font);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--code-text);
+  background: var(--code-background);
+  border-radius: var(--radius-small);
+}
+
+.code-block .code {
+  border-radius: 0;
+}
+
+.token-keyword {
+  color: var(--syntax-keyword);
+  font-weight: 600;
+}
+
+.token-string {
+  color: var(--syntax-string);
+}
+
+.token-number {
+  color: var(--syntax-number);
+}
+
+.token-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
 }
 
 /* Improve code */
@@ -317,8 +751,9 @@ button.spaced {
 }
 
 .score {
-  font-size: 2.8rem;
-  font-weight: 700;
+  font-family: var(--heading-font);
+  font-size: 3rem;
+  font-weight: 900;
   line-height: 1;
   color: var(--accent);
 }
@@ -335,32 +770,414 @@ button.spaced {
   gap: 12px;
 }
 
-/* Progress bar, stuck to the top of the screen while scrolling. */
-
-.progress {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin-top: 16px;
-  padding: 10px 0;
-  background: var(--background);
+.before-after .code-block {
+  margin: 0;
 }
 
-.progress-track {
-  height: 10px;
-  background: var(--border);
-  border-radius: 5px;
+/* ==========================================================
+   Waiting room and mini games
+   ========================================================== */
+
+.waiting-room {
+  margin-top: 24px;
+  scroll-margin-top: 16px;
+}
+
+.loading,
+.ready-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.ready-banner {
+  justify-content: space-between;
+  background: var(--mint-soft);
+}
+
+.ready-banner .guide {
+  margin: 0;
+}
+
+.loading p {
+  margin: 0;
+}
+
+.loading-text {
+  font-family: var(--heading-font);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.waiting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.waiting-grid .card p:last-child {
+  margin-bottom: 0;
+}
+
+.mini-game h3 {
+  margin: 0;
+}
+
+.mini-game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.mini-score {
+  padding: 2px 12px;
+  font-weight: 800;
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.bug-area {
+  position: relative;
+  height: 220px;
+  margin-top: 12px;
   overflow: hidden;
+  background: var(--background-soft);
+  border-radius: var(--radius-small);
 }
 
-.progress-fill {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.3s;
+.bug {
+  position: absolute;
+  margin: 0;
+  padding: 4px;
+  font-size: 2rem;
+  line-height: 1;
+  background: none;
+  box-shadow: none;
+  transition: left 0.25s, top 0.25s;
 }
 
-.progress-label {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
+.bug:hover:not(:disabled) {
+  background: none;
+  box-shadow: none;
+  transform: scale(1.15);
+}
+
+.mini-cheer {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice {
+  margin-top: 4px;
+  color: var(--text);
+  background: var(--background-soft);
+  border: 2px solid var(--border);
+  box-shadow: none;
+  font-family: var(--code-font);
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+.choice:disabled {
+  opacity: 1;
+}
+
+.choice.correct {
+  color: #ffffff;
+  background: #0ca678;
+  border-color: #0ca678;
+}
+
+.choice.wrong {
+  color: #ffffff;
+  background: #e03131;
+  border-color: #e03131;
+}
+
+.quiz-feedback {
+  margin-top: 14px;
+}
+
+/* ==========================================================
+   Toasts and confetti
+   ========================================================== */
+
+.toaster {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 18px 10px 12px;
+  font-family: var(--body-font);
+  font-weight: 400;
+  text-align: left;
+  color: var(--text);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lift);
+  animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.toast:hover:not(:disabled) {
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+}
+
+.toast strong {
+  display: block;
+  font-family: var(--heading-font);
+}
+
+.toast-text {
+  font-size: 0.9rem;
   color: var(--muted);
+}
+
+.toast-emoji {
+  font-size: 1.6rem;
+}
+
+.toast-level-up {
+  padding: 14px 22px 14px 16px;
+  background: linear-gradient(120deg, var(--accent-soft), var(--mint-soft));
+  border: 2px solid var(--accent);
+}
+
+.toast-level-up:hover:not(:disabled) {
+  background: linear-gradient(120deg, var(--accent-soft), var(--mint-soft));
+}
+
+.toast-level-up .toast-emoji {
+  font-size: 2.2rem;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.5, 1);
+  animation-fill-mode: both;
+}
+
+/* ==========================================================
+   Animations
+   ========================================================== */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes confetti-fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(var(--spin));
+  }
+}
+
+.page-enter {
+  animation: rise-in 0.35s ease both;
+}
+
+.reveal {
+  animation: rise-in 0.3s ease both;
+}
+
+.pop-in {
+  animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.fade-in {
+  animation: fade-in 0.6s ease both;
+}
+
+/* ==========================================================
+   Phones
+   ========================================================== */
+
+@media (max-width: 600px) {
+  h1,
+  .hero h1 {
+    font-size: 1.6rem;
+  }
+
+  .page {
+    padding-top: 20px;
+  }
+
+  .tool-form,
+  .card {
+    padding: 16px;
+  }
+
+  .pip-face {
+    width: 52px;
+    height: 52px;
+  }
+
+  .toaster {
+    right: 16px;
+    left: 16px;
+    align-items: stretch;
+  }
+
+  .ready-banner .big-button {
+    width: 100%;
+  }
+}
+
+/* ==========================================================
+   Less motion. Big animations and confetti are turned off.
+   Small color changes still happen, because they do not move anything.
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .confetti {
+    display: none;
+  }
+
+  /* Keep the spinner turning slowly, so it is still clear that something is happening. */
+  .spinner {
+    animation-duration: 2.5s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* ==========================================================
+   Printing. Just the content, with no motion or game bits.
+   ========================================================== */
+
+@media print {
+  .nav,
+  .toaster,
+  .confetti,
+  .waiting-room,
+  .progress,
+  button {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .card,
+  .tool-form {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+  }
 }

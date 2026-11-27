@@ -1,12 +1,14 @@
 import { useState } from "react";
 import ApiKeyField from "../components/ApiKeyField.jsx";
-import RequestStatus from "../components/RequestStatus.jsx";
+import ResultArea from "../components/ResultArea.jsx";
 import SelectField from "../components/SelectField.jsx";
 import SubmitButton from "../components/SubmitButton.jsx";
 import ToolIntro from "../components/ToolIntro.jsx";
 import useToolRequest from "../hooks/useToolRequest.js";
 import { stackOptions } from "../options.js";
 import TranslateResult from "../results/TranslateResult.jsx";
+import { findTool } from "../tools.js";
+import { submitOnCtrlEnter } from "../utils/keyboard.js";
 
 function isUsableWalkthrough(data) {
   return data !== null && Array.isArray(data.steps) && data.steps.length > 0;
@@ -15,7 +17,7 @@ function isUsableWalkthrough(data) {
 export default function TranslatePage({ userApiKey, onApiKeyChange }) {
   const [description, setDescription] = useState("");
   const [stack, setStack] = useState(stackOptions[0].value);
-  const { result, isLoading, errorMessage, run } = useToolRequest("/api/translate", isUsableWalkthrough);
+  const { result, isLoading, errorMessage, run } = useToolRequest("/api/translate", isUsableWalkthrough, "translate");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -26,7 +28,7 @@ export default function TranslatePage({ userApiKey, onApiKeyChange }) {
     <main className="page">
       <ToolIntro page="translate" />
 
-      <form className="tool-form" onSubmit={handleSubmit}>
+      <form className="tool-form" onSubmit={handleSubmit} onKeyDown={submitOnCtrlEnter}>
         <label htmlFor="description">What do you want it to do?</label>
         <textarea
           id="description"
@@ -43,10 +45,16 @@ export default function TranslatePage({ userApiKey, onApiKeyChange }) {
         <SubmitButton isLoading={isLoading} label="Show me how" />
       </form>
 
-      <RequestStatus isLoading={isLoading} errorMessage={errorMessage} loadingText="Working out the steps..." />
-
-      {/* The key makes React start fresh at step 1 whenever a new walkthrough arrives. */}
-      {result && <TranslateResult key={result.summary} walkthrough={result} />}
+      <ResultArea
+        isLoading={isLoading}
+        errorMessage={errorMessage}
+        hasResult={result !== null}
+        loadingText="Working out the steps..."
+        emptyHint={findTool("translate").emptyHint}
+      >
+        {/* The key makes it start fresh at step 1 whenever a new walkthrough arrives. */}
+        {result && <TranslateResult key={result.summary} walkthrough={result} />}
+      </ResultArea>
     </main>
   );
 }

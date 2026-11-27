@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { postToApi } from "../api/apiClient.js";
 import BuildForm from "../components/BuildForm.jsx";
 import PlanView from "../components/PlanView.jsx";
-import RequestStatus from "../components/RequestStatus.jsx";
+import ResultArea from "../components/ResultArea.jsx";
 import ToolIntro from "../components/ToolIntro.jsx";
+import useToolRequest from "../hooks/useToolRequest.js";
 import { clearProgress, loadProgress, saveProgress } from "../storage/savedProgress.js";
+import { findTool } from "../tools.js";
 
 const emptyProgress = { plan: null, stepIndex: 0, codeShown: false };
 
@@ -16,8 +17,7 @@ function isUsablePlan(plan) {
 export default function BuildPage({ userApiKey, onApiKeyChange }) {
   // Start from whatever was saved last time, if anything.
   const [progress, setProgress] = useState(() => loadProgress() ?? emptyProgress);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const { result, isLoading, errorMessage, run } = useToolRequest("/api/plan", isUsablePlan, "planMade");
 
   // Save every time progress changes, so a refresh does not lose your place.
   useEffect(() => {
@@ -26,23 +26,9 @@ export default function BuildPage({ userApiKey, onApiKeyChange }) {
     }
   }, [progress]);
 
-  async function handleFormSubmit(formValues) {
-    setIsLoading(true);
-    setErrorMessage("");
-
-    try {
-      const plan = await postToApi("/api/plan", formValues, userApiKey);
-
-      if (!isUsablePlan(plan)) {
-        throw new Error("The plan came back in a shape this app does not understand. Please try again.");
-      }
-
-      setProgress({ plan, stepIndex: 0, codeShown: false });
-    } catch (error) {
-      setErrorMessage(error.message);
-    } finally {
-      setIsLoading(false);
-    }
+  // Called when the user clicks "your result is ready" in the waiting room.
+  function handleReveal() {
+    setProgress({ plan: result, stepIndex: 0, codeShown: false });
   }
 
   function handleShowCode() {
@@ -77,15 +63,18 @@ export default function BuildPage({ userApiKey, onApiKeyChange }) {
     <main className="page">
       <ToolIntro page="build" />
       <BuildForm
-        onSubmit={handleFormSubmit}
+        onSubmit={(formValues) => run(formValues, userApiKey)}
         isLoading={isLoading}
         userApiKey={userApiKey}
         onApiKeyChange={onApiKeyChange}
       />
-      <RequestStatus
+      <ResultArea
         isLoading={isLoading}
         errorMessage={errorMessage}
+        hasResult={result !== null}
         loadingText="Putting your plan together..."
+        emptyHint={findTool("build").emptyHint}
+        onReveal={handleReveal}
       />
     </main>
   );

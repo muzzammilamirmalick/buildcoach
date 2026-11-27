@@ -112,6 +112,24 @@ Use the nav at the top to switch tools.
 - **Debug:** paste the broken code, then add the error message, what you expected to happen, or both. Click "Help me find the bug".
 - **Add comments:** paste some code and click "Add comments". Use "Copy code" to copy the result.
 
+## The fun parts
+
+- **Pip** is the little guide who cheers you on when you finish a step or a plan, and keeps you company when something goes wrong.
+- **Points, levels, streaks and badges** are saved in your browser. Click the ⭐ Lv 🔥 chip in the top bar to see your achievements. You earn points for finishing steps and plans, and for using the other tools.
+- **While you wait** for an answer, you get rotating fun facts and things to try, plus a quick mini game: either "Catch the bug" or "Guess the output". When the answer is ready, a "Your result is ready" button appears, so you can finish your round first.
+- **Light and dark mode** with the 🌙 / ☀️ button. **Sound effects** are off until you turn them on with the 🔇 button.
+- Press **Ctrl + Enter** (or Cmd + Enter on a Mac) to send any form.
+- Big animations and confetti turn off if your device is set to reduce motion, and when printing.
+
+Where things live in `client/src/`:
+
+| Folder | What is in it |
+| --- | --- |
+| `content/` | Fun facts, suggestions, home page tips and Pip's lines. Add your own. |
+| `game/` | Points, levels, streaks and badges |
+| `minigames/` | The two mini games and the quiz questions |
+| `sound/` | The sound effects, made in the browser, no audio files |
+
 ## Running the tests
 
 ```

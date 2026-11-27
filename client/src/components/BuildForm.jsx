@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { levelOptions, stackOptions } from "../options.js";
+import { submitOnCtrlEnter } from "../utils/keyboard.js";
 import ApiKeyField from "./ApiKeyField.jsx";
 import SelectField from "./SelectField.jsx";
 import SubmitButton from "./SubmitButton.jsx";
@@ -15,7 +16,7 @@ export default function BuildForm({ onSubmit, isLoading, userApiKey, onApiKeyCha
   }
 
   return (
-    <form className="tool-form" onSubmit={handleSubmit}>
+    <form className="tool-form" onSubmit={handleSubmit} onKeyDown={submitOnCtrlEnter}>
       <label htmlFor="idea">What do you want to build?</label>
       <textarea
         id="idea"

@@ -1,0 +1,23 @@
+// Things to try next: small projects and features. Shown while a tool is working.
+export const suggestions = [
+  "Build a tip calculator that splits the bill between friends.",
+  "Make a to-do list where finished tasks move to the bottom.",
+  "Add a dark mode toggle to something you have already built.",
+  "Build a quiz app that keeps score and shows your best result.",
+  "Make a countdown timer for your next exam or holiday.",
+  "Build a random password generator with a length slider.",
+  "Add a search box that filters a list as you type.",
+  "Make a flashcard app to help you study.",
+  "Build a habit tracker that shows your streak.",
+  "Add a \"copy to clipboard\" button to a page you made.",
+  "Make a weather page that shows the forecast for your city.",
+  "Build a reading list where you can rate each book.",
+  "Make a dice roller for your next board game night.",
+  "Add form checks that tell the user what they missed, in plain words.",
+  "Build a unit converter for cooking: cups, grams and spoons.",
+  "Make a simple budget tracker that adds up what you spent this week.",
+  "Add keyboard shortcuts to something you built.",
+  "Build a guess the number game with \"higher\" and \"lower\" hints.",
+  "Make a page that saves notes in localStorage so they survive a refresh.",
+  "Build a pomodoro timer: 25 minutes of work, then a 5 minute break.",
+];

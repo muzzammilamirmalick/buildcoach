@@ -39,14 +39,8 @@ function Suggestion({ suggestion }) {
       <p>{suggestion.why}</p>
 
       <div className="before-after">
-        <div>
-          <p className="label">Before</p>
-          <CodeBlock code={suggestion.before} />
-        </div>
-        <div>
-          <p className="label">After</p>
-          <CodeBlock code={suggestion.after} />
-        </div>
+        <CodeBlock code={suggestion.before} label="Before" />
+        <CodeBlock code={suggestion.after} label="After ✨" />
       </div>
 
       <p>{suggestion.plain}</p>
