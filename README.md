@@ -4,6 +4,10 @@ buildcoach helps you learn to code by building and understanding things yourself
 
 You could ask any AI chat to write the code, and it would. But then you have code you cannot explain. buildcoach explains things in plain, beginner friendly words, one small piece at a time, and leaves the actual building to you.
 
+![The buildcoach home page, with Pip the guide and the six tools](docs/screenshots/home.webp)
+
+**Tech stack:** React and Vite on the front end, a C# ASP.NET Core minimal API on .NET 10, the Claude API, xUnit tests and a GitHub Actions pipeline.
+
 ## The six tools
 
 | Tool | What it does | Endpoint | Prompt file |
@@ -37,7 +41,7 @@ The backend has one job: it holds the API key and calls the model. The frontend 
 
 ## What you need
 
-- .NET SDK (`dotnet --version` to check)
+- .NET 10 SDK (`dotnet --version` to check)
 - Node.js and npm (`node --version` to check)
 
 On a Mac with Homebrew:
@@ -152,3 +156,11 @@ The tests use a fake model, so they do not need an API key and do not cost anyth
 ## Saved progress
 
 Your current "Build a project" plan and step are saved in the browser's localStorage, so a refresh does not lose them. Click "Start a new project" to clear them. The other tools do not save anything.
+
+## What I learned
+
+- **Keeping a secret on the server.** The API key only ever lives in user secrets or an environment variable. The browser never sees it, and request classes are plain classes instead of records so a key can never end up in a log through `ToString()`.
+- **One shared path for six endpoints.** Every tool goes through the same `ToolRunner`: check the input, pick the key, check the free limit, call the model, return the JSON. Adding a tool is one request class, one prompt file and one line in `ToolEndpoints.cs`.
+- **Not trusting the model's output.** Replies are checked for refusals, cut off answers, stray code fences and invalid JSON before they reach the page, so the frontend never crashes on a bad answer.
+- **Testing without paying for it.** The model sits behind an `IModelClient` interface, so the tests swap in a fake and run every endpoint without an API key.
+- **Designing for beginners.** Plain words, one small step at a time, and small rewards (points, streaks, a mini game while you wait) to keep people building instead of copying.
