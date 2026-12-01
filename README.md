@@ -6,6 +6,8 @@ You could ask any AI chat to write the code, and it would. But then you have cod
 
 ![The buildcoach home page, with Pip the guide and the six tools](docs/screenshots/home.webp)
 
+**Try it live:** https://buildcoach.azurewebsites.net. You need your own Anthropic API key, which you can get at https://console.anthropic.com. The site is on Azure's free tier, so the first visit after a quiet spell can take a few seconds to wake up.
+
 **Tech stack:** React and Vite on the front end, a C# ASP.NET Core minimal API on .NET 10, the Claude API, xUnit tests and a GitHub Actions pipeline.
 
 ## The six tools
@@ -34,7 +36,7 @@ buildcoach/
       Endpoints/ToolEndpoints.cs   All six endpoints
       Services/ToolRunner.cs       The steps every endpoint shares (key, free limit, model call)
       Models/                      One request class per tool, with its input checks
-    BuildCoach.Api.Tests/          Tests for every endpoint
+    BuildCoach.Api.Tests/          Tests for every endpoint, the status check and the rate limit
 ```
 
 The backend has one job: it holds the API key and calls the model. The frontend never sees the server key.
@@ -147,6 +149,24 @@ The tests use a fake model, so they do not need an API key and do not cost anyth
 
 - If the user types their own key into a form, the server uses it for that one request only. It is not logged or saved anywhere, on the server or in the browser. The key is kept in the page's memory while the tab is open, so it only has to be typed once.
 - Without their own key, the server key is used, and each visitor gets 5 free tries in total across all six tools. The count is kept in a session cookie, so clearing cookies resets it. That is enough to stop casual overuse, but it is not a hard limit.
+- If the server has no key, like the live site, every visitor brings their own. The page asks `GET /api/status` whether free tries are on offer and changes the key field to match.
+- Each visitor can send 20 requests a minute. Change it under `RateLimit` in `appsettings.json`.
+
+## Deploying
+
+The live site is one Azure App Service (Linux, free F1 tier, .NET 10). The API serves the built React app from `wwwroot`, so the page and the API share one address. HTTPS only is turned on, and no server key is set, so visitors use their own.
+
+To deploy a new version, sign in with `az login`, then from the repo root:
+
+```
+cd client && npm ci && npm run build && cd ..
+rm -rf server/BuildCoach.Api/wwwroot && cp -r client/dist server/BuildCoach.Api/wwwroot
+dotnet publish server/BuildCoach.Api -c Release -o publish
+cd publish && zip -r ../buildcoach.zip . && cd ..
+az webapp deploy -g buildcoach-rg -n buildcoach --src-path buildcoach.zip --type zip
+```
+
+`wwwroot/`, `publish/` and the zip are ignored by git.
 
 ## Changing the model or the prompts
 

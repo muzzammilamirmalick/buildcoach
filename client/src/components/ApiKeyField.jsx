@@ -1,8 +1,14 @@
-// The optional "use my own key" field. The same key is shared by every tool.
+import useServerStatus from "../hooks/useServerStatus.js";
+
+// The "use my own key" field. The same key is shared by every tool.
+// If the server offers free tries the key is optional. If not, the visitor needs their own.
 export default function ApiKeyField({ value, onChange }) {
+  const status = useServerStatus();
+  const keyIsOptional = status?.freeTries === true;
+
   return (
     <>
-      <label htmlFor="api-key">Use my own API key (optional)</label>
+      <label htmlFor="api-key">{keyIsOptional ? "Use my own API key (optional)" : "Your Anthropic API key"}</label>
       <input
         id="api-key"
         type="password"
@@ -12,8 +18,18 @@ export default function ApiKeyField({ value, onChange }) {
         placeholder="sk-ant-..."
       />
       <p className="hint">
-        Without a key you get 5 free tries in total, across all the tools. Your key is only sent with your request and
-        is never saved.
+        {keyIsOptional ? (
+          `Without a key you get ${status.freeUses} free tries in total, across all the tools. `
+        ) : (
+          <>
+            Get one at{" "}
+            <a href="https://console.anthropic.com" target="_blank" rel="noopener noreferrer">
+              console.anthropic.com
+            </a>
+            .{" "}
+          </>
+        )}
+        Your key is only sent with your request and is never saved.
       </p>
     </>
   );

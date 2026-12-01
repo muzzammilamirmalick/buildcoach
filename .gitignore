@@ -24,3 +24,8 @@ client/dist/
 .vscode/
 .idea/
 .DS_Store
+
+# The built React app, copied in when publishing
+server/BuildCoach.Api/wwwroot/
+publish/
+buildcoach.zip
