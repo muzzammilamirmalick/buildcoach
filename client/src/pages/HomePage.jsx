@@ -30,7 +30,7 @@ export default function HomePage() {
           explain, and you have not learned much from it.
         </p>
         <p>
-          buildcoach works differently. It explains things in plain, beginner friendly words, one small piece at a
+          BuildCoach works differently. It explains things in plain, beginner friendly words, one small piece at a
           time, and it leaves the building to you. You type the code, you fix the bug, you make the change. That is
           how it sticks.
         </p>

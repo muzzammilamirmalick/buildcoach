@@ -67,7 +67,7 @@ export const badges = [
     id: "streak-3",
     emoji: "🔥",
     name: "On a roll",
-    howToEarn: "Use buildcoach 3 days in a row.",
+    howToEarn: "Use BuildCoach 3 days in a row.",
     isEarned: (progress) => progress.streakDays >= 3,
   },
   {

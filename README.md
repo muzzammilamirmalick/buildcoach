@@ -1,10 +1,10 @@
-# buildcoach
+# BuildCoach
 
-buildcoach helps you learn to code by building and understanding things yourself, instead of having AI do it for you.
+BuildCoach helps you learn to code by building and understanding things yourself, instead of having AI do it for you.
 
-You could ask any AI chat to write the code, and it would. But then you have code you cannot explain. buildcoach explains things in plain, beginner friendly words, one small piece at a time, and leaves the actual building to you.
+You could ask any AI chat to write the code, and it would. But then you have code you cannot explain. BuildCoach explains things in plain, beginner friendly words, one small piece at a time, and leaves the actual building to you.
 
-![The buildcoach home page, with Pip the guide and the six tools](docs/screenshots/home.webp)
+![The BuildCoach home page, with Pip the guide and the six tools](docs/screenshots/home.webp)
 
 **Try it live:** https://buildcoach.azurewebsites.net. You need your own Anthropic API key, which you can get at https://console.anthropic.com. The site is on Azure's free tier, so the first visit after a quiet spell can take a few seconds to wake up.
 

@@ -10,7 +10,7 @@ export default function NavBar({ currentPage }) {
       <div className="nav-top">
         <a className="nav-home" href="#/">
           <PipFace />
-          buildcoach
+          BuildCoach
         </a>
         <div className="nav-controls">
           <GameStatus />
